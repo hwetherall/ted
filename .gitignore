@@ -11,3 +11,6 @@ test-results
 .vercel
 images/*
 !images/lads.jpg
+
+# Local Supabase CLI metadata
+/supabase/.temp/

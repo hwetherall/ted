@@ -41,6 +41,7 @@ export async function verifyPunterToken(token: string): Promise<PunterClaims | n
 }
 
 export async function getPunterSession() {
+  if (process.env.GUEST_ACCESS !== 'open') return null;
   const token = (await cookies()).get(PUNTER_COOKIE)?.value;
   if (!token) return null;
   const claims = await verifyPunterToken(token);

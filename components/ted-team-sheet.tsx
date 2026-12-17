@@ -119,7 +119,7 @@ function AddPersonForm({ token }: { token: string }) {
         <label className="label text-base">
           What do you call them?
           <input className="field text-base font-normal" name="nickname" required maxLength={80} autoComplete="off" placeholder="Nickname" />
-          <span className="text-xs font-normal">Use the name they would instantly recognise. Or a hilarious one. I don't care.</span>
+          <span className="text-xs font-normal">Use the name they would instantly recognise. Or a hilarious one. I don&apos;t care.</span>
         </label>
 
         <PartyRoleField />

@@ -23,7 +23,7 @@ export function isPartyRole(value: string): value is PartyRole {
 }
 
 export async function getTedTeamSheet(token: string): Promise<TeamSheetEntry[] | null> {
-  if (!validTedToken(token)) return null;
+  if (process.env.TEAM_SHEET_ACCESS !== 'open' || !validTedToken(token)) return null;
 
   const { data, error } = await createServiceSupabase()
     .from("ted_submissions")
@@ -37,7 +37,7 @@ export async function getTedTeamSheet(token: string): Promise<TeamSheetEntry[] |
 }
 
 export async function addTedTeamSheetEntry(token: string, entry: TeamSheetEntryInput) {
-  if (!validTedToken(token)) return { authorized: false as const, error: null };
+  if (process.env.TEAM_SHEET_ACCESS !== 'open' || !validTedToken(token)) return { authorized: false as const, error: null };
 
   const { error } = await createServiceSupabase()
     .from("ted_submissions")
@@ -47,7 +47,7 @@ export async function addTedTeamSheetEntry(token: string, entry: TeamSheetEntryI
 }
 
 export async function updateTedTeamSheetEntry(token: string, id: string, entry: TeamSheetEntryInput) {
-  if (!validTedToken(token)) return { authorized: false as const, error: null };
+  if (process.env.TEAM_SHEET_ACCESS !== 'open' || !validTedToken(token)) return { authorized: false as const, error: null };
 
   const { data, error } = await createServiceSupabase()
     .from("ted_submissions")

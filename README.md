@@ -1,4 +1,44 @@
-# Ted
+# Ted's Bucks
+
+Private committee planner for the proposed Phillip Island weekend, 2–4 April 2027.
+
+## Try the planner locally
+
+Run `npm install` then `npm run dev -- --hostname 127.0.0.1 --port 3027 --webpack` and open [the preview](http://127.0.0.1:3027/?preview=1). Without both public and private Supabase credentials, development mode uses a browser-only sample plan at the root. Use sample details here. Changes in that browser do not transfer to the shared database. With credentials in place, use ?preview=1 in development to keep sample data isolated. Preview mode is unavailable in production. To run the browser tests, use `npm run test:e2e` with Chromium installed and the preview running. Also run `npm run check:copy`, `npm run lint`, `npm run typecheck`, `npm test` and `npm run build`.
+
+## Shared planning
+
+- Set NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY, SUPABASE_SECRET_KEY and NEXT_PUBLIC_SITE_URL. The legacy anon and service role key names are also supported. Register the site’s /admin/auth/callback in Supabase Auth. Set TED_HOST to the old team-sheet domain to reject traffic to that domain. Use a dedicated non-production Supabase project for previews.
+- Set the private GROOMSMEN_EMAILS variable in this exact order, separated by commas. The slots identify Harry, Sam Edwards, Sam Brand, Siyan MJ and Taylor McNab. Keep the order stable since the slot identifies the voter. Harry's existing treasurer label confers no extra planning privileges. Configure all five addresses before sharing with the committee.
+- Apply the existing database migrations in order through `202612170001_planning.sql`. Check migration history and preview the changes before applying them to a populated database. The current hosted project was prepared manually, including the planning table. Do not replay all migrations there. The new table is accessible through the server only. No guest-facing tables are modified by this migration.
+- On first authorised access the server creates a single shared plan. It copies existing guest roster records and pending guest team-sheet entries once. Review the imported names for duplicates. Changes stay private to the planner. Future guest access will need an explicit publishing step. The app checks for newer revisions on focus and every 30 seconds while visible. A stale edit is rejected on save.
+- Only the committee can sign in. The old guest pages, payment tools, vault and Ted's bearer link are closed by the planning proxy. No invitation or booking is sent. A link for Messenger is deferred until the guest release. Do not post the admin address as a guest invitation.
+
+## Planning assistant
+
+Set OPENROUTER_API_KEY and MODEL_NAME=mistralai/mistral-5-flash on the server. Open Tasks, create or edit a task and click Plan with Mistral. The model proposes a lead, assignments, calculated steps and prerequisite links. Inspect the draft before saving. Existing explicit owners and completed steps are preserved. The request contains task and step titles plus generic role descriptions. Keep sensitive information out of titles. Guest records, contact fields, private notes and financial records are excluded. Model calls are on demand, bounded and server-side. In local development only, the loopback preview can test this integration without a shared database. Never expose the development server to the internet.
+
+The Agent filter shows calculations that run locally on each saved roster change. Attendance is settled when no unnamed slots remain and all named people are confirmed or declined. Ted is included in the house and activities. Automatic checks compute sleeping places, drivers, boards and seat coverage. Seats remain pending until there is enough space. Each task or step can wait for one prerequisite. Dependent steps reopen for review when an upstream count changes or becomes uncertain. Verify existing bookings before acting. The assistant cannot contact vendors, make reservations, send invitations or charge cards.
+
+## Tasks and houses
+
+Tasks opens to My tasks when the signed-in organiser has open work. Claim a whole job or assign a step directly. Steps inherit the parent owner unless assigned individually. Checking the last step completes its parent. Unticking a step reopens it. The pencil edits task details and adds or removes steps. Existing saved plans pick up the starter checklists on load without resetting completed tasks or replacing customised lists.
+
+A property link on its own is sufficient. The app suggests an editable label from the URL and lets any organiser update it. Price and capacity are optional. Only priced houses can replace the accommodation allowance.
+
+## Forecast
+
+The initial estimate assumes Ted, four groomsmen and seven unnamed guests. Sam Brand retains full planning access. Expected and confirmed attendees count towards the budget. Add a guest as a replacement for an unnamed spot or as an extra attendee. Each attendee starts with both activities selected. Drivers and surfers can opt out independently on the people page.
+
+Amounts use integer AUD cents. Break-even is total cost divided by everyone except Ted, rounded up to a cent. Forecast income uses the editable contribution per payer. The house limit uses a separate $600 affordability target. Listed prices are estimates until checked. The $2,400 house, $180 spit hire and $85 food per person are placeholders. The pub and travel are personal expenses. Selecting a house replaces the house estimate without booking. Paste a listing's visible text to suggest basic figures, then check the two-night total and rules. No listing is scraped.
+
+See [artwork and prompts](docs/artwork.md) for the original poster illustrations.
+
+---
+
+# Historical implementation notes
+
+The following documents the previous release. Its guest access instructions, event defaults, host routing and team sheet are superseded by the planning mode above.
 
 Private trip headquarters for Ted's bachelor party in Australia, April 2027.
 

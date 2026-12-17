@@ -5,8 +5,13 @@ import { cookies } from "next/headers";
 
 function config() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-  if (!url || !key) throw new Error("Supabase public environment variables are not configured.");
+  const key =
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  if (!url || !key)
+    throw new Error(
+      "Supabase public environment variables are not configured.",
+    );
   return { url, key };
 }
 
@@ -19,7 +24,9 @@ export async function createServerSupabase() {
       getAll: () => cookieStore.getAll(),
       setAll: (items) => {
         try {
-          items.forEach(({ name, value, options }) => cookieStore.set(name, value, options));
+          items.forEach(({ name, value, options }) =>
+            cookieStore.set(name, value, options),
+          );
         } catch {
           // Server Components cannot always write refreshed cookies.
         }

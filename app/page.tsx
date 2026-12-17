@@ -1,15 +1,20 @@
 import { redirect } from "next/navigation";
-import { getPunterSession } from "@/lib/auth/punter";
 import { hasSupabaseConfig } from "@/lib/config";
-import { createServerSupabase } from "@/lib/supabase/server";
+import Planner from "@/components/planner/planner";
+import { initialSnapshot } from "@/lib/planner/seed";
 
 export const dynamic = "force-dynamic";
 
-export default async function HomePage() {
-  if (!hasSupabaseConfig()) redirect("/login");
-  if (await getPunterSession()) redirect("/trip");
-  const supabase = await createServerSupabase();
-  const { data: { user } } = await supabase.auth.getUser();
-  if (user) redirect("/admin");
-  redirect("/login");
+export default async function HomePage({
+  searchParams,
+}: {
+  searchParams: Promise<{ preview?: string }>;
+}) {
+  if (
+    process.env.NODE_ENV === "development" &&
+    (!hasSupabaseConfig() || (await searchParams).preview === "1")
+  ) {
+    return <Planner initial={initialSnapshot()} me="Harry" preview />;
+  }
+  redirect("/admin");
 }
